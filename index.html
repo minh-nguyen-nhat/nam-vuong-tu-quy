@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nấm Vương Tứ Quý — Đại Chiến Giải Cứu Công Chúa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Arcade Header Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🍄</span>
+        <div class="brand-text">
+          <h1>NẤM VƯƠNG TỨ QUÝ</h1>
+          <p>Đua Vô Tận 2 Người · Giải Cứu Công Chúa</p>
+        </div>
+      </div>
+
+      <div class="center-status" id="centerStatus">
+        <div class="status-pill timer-pill">
+          <span class="pill-label">THỜI GIAN</span>
+          <span class="pill-value" id="globalTimer">00:00.0</span>
+        </div>
+        <div class="status-pill speed-pill">
+          <span class="pill-label">TỐC ĐỘ</span>
+          <span class="pill-value" id="globalSpeed">1.0x</span>
+        </div>
+        <div class="status-pill stage-pill">
+          <span class="pill-label">CẤP ĐỘ</span>
+          <span class="pill-value" id="globalStage">Cấp 1</span>
+        </div>
+        <div class="princess-banner" title="Ai trụ lại lâu nhất sẽ giải cứu Công Chúa!">
+          <span class="crown-icon">👑</span>
+          <span id="princessCallout">Công Chúa đang chờ anh hùng!</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnSound" class="icon-btn" title="Bật/Tắt âm thanh (M)" aria-label="Âm thanh">🔊 Âm thanh</button>
+        <button id="btnMusic" class="icon-btn" title="Bật/Tắt nhạc nền" aria-label="Nhạc nền">🎵 Nhạc</button>
+        <button id="btnPause" class="icon-btn hidden" title="Tạm dừng (P hoặc Esc)">⏸ Tạm dừng</button>
+        <button id="btnBackMenu" class="icon-btn hidden" title="Quay về chọn nhân vật">🏠 Chọn lại</button>
+      </div>
+    </header>
+
+    <!-- Main Split-Screen Arena -->
+    <main class="arena-wrapper">
+      <!-- Player 1 Half (Left) -->
+      <section class="player-pane p1-pane" id="p1Pane">
+        <div class="player-hud">
+          <div class="hud-identity">
+            <span class="player-badge p1-badge">P1 · TRÁI</span>
+            <span class="char-name" id="p1CharName">Thỏ</span>
+          </div>
+          <div class="hud-stats">
+            <div class="hearts-row" id="p1Hearts" aria-label="Mạng người chơi 1"></div>
+            <div class="stat-chip coin-chip"><span id="p1FoodIcon">🥕</span> <span id="p1Coins">0</span></div>
+            <div class="stat-chip dist-chip">🏁 <span id="p1Dist">0m</span></div>
+          </div>
+          <div class="power-bar-wrap" title="15 vàng: nhận Khiên Siêu Nấm (nếu đã có Khiên sẽ BẮN ĐẠN sang đối thủ!)">
+            <div class="power-bar-fill p1-fill" id="p1PowerFill"></div>
+            <span class="power-bar-label" id="p1PowerLabel">🍄 0/15 vàng → Khiên / 🚀 Tấn công</span>
+          </div>
+        </div>
+
+        <canvas id="canvasP1" class="game-canvas"></canvas>
+
+        <div class="controls-strip">
+          <span><kbd>A</kbd><kbd>D</kbd> Qua lại</span>
+          <span><kbd>W</kbd> Nhảy (×2 Combo)</span>
+          <span><kbd>S</kbd> Cúi / Rơi nhanh</span>
+        </div>
+
+        <div class="ko-overlay hidden" id="p1KoOverlay">
+          <div class="ko-card">
+            <div class="ko-title">💥 ĐÃ BỊ LOẠI!</div>
+            <div class="ko-sub" id="p1KoStats">Trụ được 0.0 giây</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Center Divider -->
+      <div class="split-divider" aria-hidden="true">
+        <div class="vs-emblem">VS</div>
+      </div>
+
+      <!-- Player 2 Half (Right) -->
+      <section class="player-pane p2-pane" id="p2Pane">
+        <div class="player-hud">
+          <div class="hud-identity">
+            <span class="player-badge p2-badge">P2 · PHẢI</span>
+            <span class="char-name" id="p2CharName">Vịt</span>
+          </div>
+          <div class="hud-stats">
+            <div class="hearts-row" id="p2Hearts" aria-label="Mạng người chơi 2"></div>
+            <div class="stat-chip coin-chip"><span id="p2FoodIcon">🌽</span> <span id="p2Coins">0</span></div>
+            <div class="stat-chip dist-chip">🏁 <span id="p2Dist">0m</span></div>
+          </div>
+          <div class="power-bar-wrap" title="15 vàng: nhận Khiên Siêu Nấm (nếu đã có Khiên sẽ BẮN ĐẠN sang đối thủ!)">
+            <div class="power-bar-fill p2-fill" id="p2PowerFill"></div>
+            <span class="power-bar-label" id="p2PowerLabel">🍄 0/15 vàng → Khiên / 🚀 Tấn công</span>
+          </div>
+        </div>
+
+        <canvas id="canvasP2" class="game-canvas"></canvas>
+
+        <div class="controls-strip">
+          <span><kbd>←</kbd><kbd>→</kbd> Qua lại</span>
+          <span><kbd>↑</kbd> Nhảy (×2 Combo)</span>
+          <span><kbd>↓</kbd> Cúi / Rơi nhanh</span>
+        </div>
+
+        <div class="ko-overlay hidden" id="p2KoOverlay">
+          <div class="ko-card">
+            <div class="ko-title">💥 ĐÃ BỊ LOẠI!</div>
+            <div class="ko-sub" id="p2KoStats">Trụ được 0.0 giây</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Character Selection Overlay (Start Screen) -->
+    <div class="overlay-backdrop" id="selectOverlay">
+      <div class="select-modal">
+        <div class="modal-header">
+          <div class="princess-story">
+            <span class="story-badge">🍄 VƯƠNG QUỐC NẤM · ĐỘ KHÓ TĂNG DẦN 4 CẤP</span>
+            <h2>CHỌN NHÂN VẬT TỨ QUÝ &amp; GIẢI CỨU CÔNG CHÚA</h2>
+            <p>Khởi đầu nhẹ nhàng với <strong>3 mạng</strong>, có thể <strong>nhảy combo 2 lần</strong>, đứng trên ống cống xanh và giậm Nấm, Ong. Càng trụ lâu, <strong>Cầu Gai &amp; Hoa Ăn Thịt (-½ tim)</strong> rồi <strong>Tên Lửa &amp; Bom (-1 tim)</strong> và <strong>Đêm Bowser</strong> sẽ dần xuất hiện!</p>
+          </div>
+        </div>
+
+        <div class="select-grid">
+          <!-- Player 1 Picker -->
+          <div class="picker-column p1-col">
+            <div class="picker-header">
+              <span class="player-badge p1-badge">NGƯỜI CHƠI 1 (TRÁI)</span>
+              <span class="picker-hint">Dùng <kbd>A</kbd><kbd>D</kbd> hoặc bấm chuột · <kbd>W</kbd> sẵn sàng</span>
+            </div>
+            <div class="char-cards" id="p1CharCards"></div>
+            <div class="ready-row">
+              <button id="p1ReadyBtn" class="ready-btn p1-ready-btn">Chưa sẵn sàng — Nhấn W hoặc Bấm</button>
+            </div>
+          </div>
+
+          <!-- Player 2 Picker -->
+          <div class="picker-column p2-col">
+            <div class="picker-header">
+              <span class="player-badge p2-badge">NGƯỜI CHƠI 2 (PHẢI)</span>
+              <span class="picker-hint">Dùng <kbd>←</kbd><kbd>→</kbd> hoặc bấm chuột · <kbd>↑</kbd> sẵn sàng</span>
+            </div>
+            <div class="char-cards" id="p2CharCards"></div>
+            <div class="ready-row">
+              <button id="p2ReadyBtn" class="ready-btn p2-ready-btn">Chưa sẵn sàng — Nhấn ↑ hoặc Bấm</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mechanics-strip">
+          <div class="mech-item"><span>🦘</span><strong>Nhảy Combo ×2 &amp; Ống Cống:</strong> Nhảy 2 lần cực cao, đứng lên ống cống không mất máu!</div>
+          <div class="mech-item"><span>🥕</span><strong>Món Yêu Thích:</strong> Thỏ 🥕 Cà rốt · Vịt 🌽 Bắp · Sóc 🌰 Hạt dẻ · Cánh Cụt 🐟 Cá</div>
+          <div class="mech-item"><span>🌵</span><strong>Cấp 2 (-½ Tim):</strong> Cầu Gai &amp; Hoa Ăn Thịt xuất hiện dần</div>
+          <div class="mech-item"><span>💣</span><strong>Cấp 3–4 (-1 Tim):</strong> Tên Lửa, Bom nổ, Hố Nham Thạch &amp; Đêm Bowser!</div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btnStartGame" class="start-btn">🏁 BẮT ĐẦU ĐỐI KHÁNG! (Enter / Space)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Countdown Overlay -->
+    <div class="countdown-overlay hidden" id="countdownOverlay">
+      <div class="countdown-number" id="countdownNumber">3</div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div class="overlay-backdrop hidden" id="pauseOverlay">
+      <div class="compact-modal">
+        <h2>⏸ TẠM DỪNG</h2>
+        <p>Hai đấu sĩ đang nghỉ giữa hiệp. Nhấn <strong>P</strong> hoặc nút bên dưới để chạy tiếp!</p>
+        <div class="compact-actions">
+          <button id="btnResume" class="start-btn">▶ Tiếp tục</button>
+          <button id="btnRestartFromPause" class="secondary-btn">🔄 Chơi lại ngay</button>
+          <button id="btnMenuFromPause" class="secondary-btn">🦊 Đổi nhân vật</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory / Result Overlay -->
+    <div class="overlay-backdrop hidden" id="victoryOverlay">
+      <div class="victory-modal">
+        <div class="victory-crown" id="victoryCrown">👑🏰💖</div>
+        <h2 id="victoryTitle">NGƯỜI CHƠI 1 CHIẾN THẮNG!</h2>
+        <p class="victory-story" id="victoryStory">Thỏ đã trụ vững lâu nhất và giải cứu thành công Công Chúa!</p>
+
+        <div class="victory-scoreboard">
+          <div class="score-card p1-score" id="scoreCardP1">
+            <div class="score-header">
+              <span class="player-badge p1-badge">P1 · TRÁI</span>
+              <span class="score-char" id="resP1Char">Thỏ</span>
+            </div>
+            <div class="score-metrics">
+              <div><span>Thời gian trụ</span><strong id="resP1Time">0.0s</strong></div>
+              <div><span>Món ăn được</span><strong id="resP1Coins">0 🥕</strong></div>
+              <div><span>Quãng đường</span><strong id="resP1Dist">0m</strong></div>
+            </div>
+          </div>
+
+          <div class="score-card p2-score" id="scoreCardP2">
+            <div class="score-header">
+              <span class="player-badge p2-badge">P2 · PHẢI</span>
+              <span class="score-char" id="resP2Char">Vịt</span>
+            </div>
+            <div class="score-metrics">
+              <div><span>Thời gian trụ</span><strong id="resP2Time">0.0s</strong></div>
+              <div><span>Món ăn được</span><strong id="resP2Coins">0 🌽</strong></div>
+              <div><span>Quãng đường</span><strong id="resP2Dist">0m</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="victory-meta" id="victoryMeta">Tốc độ cực đại đạt được: 1.0x</div>
+
+        <div class="compact-actions">
+          <button id="btnRematch" class="start-btn">🔥 Đấu Lại Ngay (Enter / Space)</button>
+          <button id="btnChangeChars" class="secondary-btn">🦊 Chọn Nhân Vật Khác</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/constants.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
